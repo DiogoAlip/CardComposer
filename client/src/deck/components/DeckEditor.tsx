@@ -1,30 +1,38 @@
 import { useCallback, useEffect, useState, memo, use } from "react";
+import { useParams } from "react-router";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import DeckLayout from "./DeckLayout";
 import { useCardsStore } from "~/deck/store/cards.store";
 import { DeckCode } from "@/code-composer/components/DeckCode";
 import { GameRoundContext } from "~/match/context/GameRound.context";
+import { MultiplayerContext } from "~/match/context/Multiplayer.context";
 import { MatchDialog } from "~/match/components/MatchDialog";
 import { TutorialPopup } from "~/shared/components/TutorialPopup";
 
 export default memo(function DeckEditor() {
+  const { room } = useParams();
   const CardsFromPlayer1 = useCardsStore((state) => state.CardsFromPlayer1);
   const CardsFromPlayer2 = useCardsStore((state) => state.CardsFromPlayer2);
   const shuffleCards = useCardsStore((state) => state.ShuffleCards);
   const [barIcon, setBarIcon] = useState(false);
   const { dialogOpen, setDialogOpen, gameRounds, resetGame } =
     use(GameRoundContext);
+  const { requestNextRound } = use(MultiplayerContext);
 
   const closeBar = useCallback(() => {
     setBarIcon((prev) => !prev);
   }, []);
 
   const onFinish = useCallback(() => {
-    shuffleCards();
+    if (room) {
+      requestNextRound?.();
+    } else {
+      shuffleCards();
+    }
     setBarIcon(false);
     setDialogOpen(false);
     if (gameRounds.length >= 4) resetGame();
-  }, [gameRounds]);
+  }, [gameRounds, room, requestNextRound, shuffleCards, setDialogOpen, resetGame]);
 
   useEffect(() => {
     if (dialogOpen) {

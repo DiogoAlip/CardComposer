@@ -1,8 +1,45 @@
+import type { Card } from "@/deck/interfaces/card.interface";
 import { useCardsStore } from "./cards.store";
+
+export interface PlayerDeck {
+    FrontRow: Card[];
+    BackRow: Card[];
+}
 
 export const startGame = () => {
     
 }
+
+export const syncRoomDecks = (myCards: PlayerDeck, opponentCards: PlayerDeck) => {
+    useCardsStore.setState({
+        CardsFromPlayer1: {
+            FrontRow: opponentCards.FrontRow,
+            BackRow: opponentCards.BackRow,
+        },
+        CardsFromPlayer2: {
+            FrontRow: myCards.FrontRow,
+            BackRow: myCards.BackRow,
+        },
+        InitialCardsFromPlayer1: {
+            FrontRow: opponentCards.FrontRow,
+            BackRow: opponentCards.BackRow,
+        },
+        InitialCardsFromPlayer2: {
+            FrontRow: myCards.FrontRow,
+            BackRow: myCards.BackRow,
+        },
+    });
+};
+
+export const saveOpponentDeck = (opponentCards: PlayerDeck) => {
+    const SetCardsInOnePlayer = useCardsStore.getState().SetCardsInOnePlayer;
+    SetCardsInOnePlayer(1, opponentCards.FrontRow, opponentCards.BackRow);
+};
+
+export const saveMyDeck = (myCards: PlayerDeck) => {
+    const SetCardsInOnePlayer = useCardsStore.getState().SetCardsInOnePlayer;
+    SetCardsInOnePlayer(2, myCards.FrontRow, myCards.BackRow);
+};
 
 type FlipAction = 
   | { flip: boolean; alternate?: never } 

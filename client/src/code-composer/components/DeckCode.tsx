@@ -11,6 +11,7 @@ import {
 } from "~/deck/helpers/card.functions";
 import { GameRoundContext } from "~/match/context/GameRound.context";
 import { GameSettingsContext } from "~/match/context/GameSettings.context";
+import { MultiplayerContext } from "~/match/context/Multiplayer.context";
 import type {
   filterFunctions,
   mapFunctions,
@@ -45,6 +46,15 @@ export function DeckCode({
   } = use(GameRoundContext);
 
   const { tutorialMode, tutorialStage } = use(GameSettingsContext);
+  const {
+    playerName,
+    opponentName,
+    opponentConnected,
+    hasSubmitted,
+    lastResolution,
+    submitRound,
+    clearLastResolution,
+  } = use(MultiplayerContext);
 
   const [isRuned, setIsRuned] = useState(false);
 
@@ -73,6 +83,44 @@ export function DeckCode({
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (room) {
+      setBothPlayersNames({
+        player1: playerName || "Tú",
+        player2: opponentName || "Oponente",
+      });
+    }
+  }, [room, playerName, opponentName]);
+
+  useEffect(() => {
+    if (!room || !lastResolution) return;
+    const matchs = evaluateMatchup({
+      P1Cards: lastResolution.opponentCards,
+      P2Cards: lastResolution.myCards,
+    });
+    const P1matchs = matchs
+      .filter((match) => match.matchWinner === "P1")
+      .reduce((acc, match) => acc + match.score, 0);
+    const P2matchs = matchs
+      .filter((match) => match.matchWinner === "P2")
+      .reduce((acc, match) => acc + match.score, 0);
+    const winner =
+      P1matchs > P2matchs
+        ? opponentName || "Oponente"
+        : P2matchs > P1matchs
+          ? playerName || "Tú"
+          : "Empate";
+
+    newGameRound({
+      winner,
+      P1score: P1matchs,
+      P2score: P2matchs,
+      P1code: lastResolution.opponentCode,
+      P2code: lastResolution.myCode,
+    });
+    clearLastResolution();
+  }, [room, lastResolution, opponentName, playerName, newGameRound, clearLastResolution]);
 
   function handleSelectFilter(func: filterFunctions) {
     setFilterFunction((prev) => (prev === func ? undefined : func));
@@ -166,7 +214,11 @@ export function DeckCode({
         P2code: { mapFunctions, filterFunction },
       });
     } else if (room) {
-      console.log(`TODO: No connection to ${room}`);
+      if (!opponentConnected || hasSubmitted) return;
+      submitRound(P2CardsAfterRun, {
+        mapFunctions,
+        filterFunction,
+      });
     }
   }
 

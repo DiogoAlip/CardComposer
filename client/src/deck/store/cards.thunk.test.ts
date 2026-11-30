@@ -5,6 +5,9 @@ import {
   extractByFlip,
   extractByColor,
   resetCode,
+  syncRoomDecks,
+  saveOpponentDeck,
+  saveMyDeck,
 } from "./cards.thunk";
 import type { Card } from "@/deck/interfaces/card.interface";
 
@@ -139,6 +142,45 @@ describe("cards.thunk.ts", () => {
       const resetState = useCardsStore.getState().CardsFromPlayer2;
       expect(resetState.FrontRow[0].rank).not.toBe("Q");
       expect(resetState.FrontRow[0].rank).toBe("1");
+    });
+  });
+
+  describe("multiplayer deck thunks", () => {
+    it("syncRoomDecks should save FrontRow and BackRow for both players and their initial states", () => {
+      const myDeck = {
+        FrontRow: [createCard({ rank: "K", suit: "♥", color: "red" })],
+        BackRow: [createCard({ rank: "Q", suit: "♦", color: "red" })],
+      };
+      const oppDeck = {
+        FrontRow: [createCard({ rank: "10", suit: "♠", color: "black" })],
+        BackRow: [createCard({ rank: "9", suit: "♣", color: "black" })],
+      };
+
+      syncRoomDecks(myDeck, oppDeck);
+
+      const state = useCardsStore.getState();
+      expect(state.CardsFromPlayer2).toEqual(myDeck);
+      expect(state.InitialCardsFromPlayer2).toEqual(myDeck);
+      expect(state.CardsFromPlayer1).toEqual(oppDeck);
+      expect(state.InitialCardsFromPlayer1).toEqual(oppDeck);
+    });
+
+    it("saveOpponentDeck and saveMyDeck should update respective player FrontRow and BackRow", () => {
+      const myDeck = {
+        FrontRow: [createCard({ rank: "2", isFaceUp: true })],
+        BackRow: [createCard({ rank: "3", isFaceUp: false })],
+      };
+      const oppDeck = {
+        FrontRow: [createCard({ rank: "7", isFaceUp: true })],
+        BackRow: [createCard({ rank: "8", isFaceUp: false })],
+      };
+
+      saveMyDeck(myDeck);
+      saveOpponentDeck(oppDeck);
+
+      const state = useCardsStore.getState();
+      expect(state.CardsFromPlayer2).toEqual(myDeck);
+      expect(state.CardsFromPlayer1).toEqual(oppDeck);
     });
   });
 });

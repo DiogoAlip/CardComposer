@@ -5,8 +5,7 @@ import About from "./routes/about.route";
 import PlayRoute from "./routes/play.route";
 import GameMode from "./routes/gamemode.route";
 import PlayVsComputer from "./routes/playVsComputer.route";
-import PlayInvite from "./routes/playInvite.route";
-import PlayJoin from "./routes/playJoin.route";
+import PlayMultiplayer from "./routes/playMultiplayer.route";
 
 export const routes = [
   {
@@ -41,12 +40,8 @@ export const routes = [
             Component: PlayVsComputer,
           },
           {
-            path: "invite",
-            Component: PlayInvite,
-          },
-          {
-            path: "join",
-            Component: PlayJoin,
+            path: "room/:room",
+            Component: PlayMultiplayer,
           },
         ],
       },

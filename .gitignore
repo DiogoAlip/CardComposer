@@ -17,3 +17,10 @@ build/
 client/dist/
 client/build/
 .react-router/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
