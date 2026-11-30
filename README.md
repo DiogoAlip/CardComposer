@@ -44,6 +44,39 @@ Challenge the Bot and demonstrate your mastery of functional programming. You ca
 - **Invite Player**: Create a room and share an invitation code to challenge a friend via Socket.IO.
 - **Join Game**: Enter an invitation code to join an existing lobby and face off against another player.
 
+### Multiplayer WebSocket Flow
+
+```mermaid
+sequenceDiagram
+    participant P1 as Player 1 (Host)
+    participant S as Server (Express + Socket.IO)
+    participant P2 as Player 2 (Guest)
+
+    P1->>S: GET /roomkey
+    S-->>P1: { roomKey }
+    P1->>S: emit("create-room", { roomKey, playerName })
+    S-->>P1: ack({ myCards, opponentCards }) + emit("room-state")
+    Note over P1: Navigates to /play/room/:room
+
+    P2->>S: emit("join-room", { roomKey, playerName })
+    S-->>P2: ack({ myCards, opponentCards, opponentName })
+    S-->>P1: emit("room-state", { opponentConnected: true })
+    S-->>P2: emit("room-state", { opponentConnected: true })
+    Note over P2: Navigates to /play/room/:room
+
+    P1->>S: emit("submit-round", { roomKey, cards: { FrontRow, BackRow }, code })
+    S-->>P2: emit("opponent-submitted")
+
+    P2->>S: emit("submit-round", { roomKey, cards: { FrontRow, BackRow }, code })
+    S-->>P1: emit("round-resolved", { myCards, opponentCards, opponentCode })
+    S-->>P2: emit("round-resolved", { myCards, opponentCards, opponentCode })
+    Note over P1,P2: Both clients evaluate matchup & open MatchDialog
+
+    P1->>S: emit("next-round", { roomKey })
+    S-->>P1: emit("round-started", { myCards, opponentCards, round })
+    S-->>P2: emit("round-started", { myCards, opponentCards, round })
+```
+
 ---
 
 ## Installation & Running
