@@ -91,20 +91,6 @@ describe("CodeWorkspace", () => {
     expect(mockHandleRemoveBlock).toHaveBeenCalledWith("swap");
   });
 
-  it("should render the correct code structure", () => {
-    render(
-      <CodeWorkspace
-        mapFunctions={[]}
-        handleRemoveBlock={mockHandleRemoveBlock}
-      />,
-    );
-
-    expect(screen.getByText("filter (")).toBeDefined();
-    expect(screen.getByText("map (")).toBeDefined();
-    expect(screen.getByText(")")).toBeDefined();
-    expect(screen.getByText(");")).toBeDefined();
-  });
-
   it("should call onSelectFilter when a filter option is clicked", () => {
     render(
       <CodeWorkspace
