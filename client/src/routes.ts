@@ -1,0 +1,50 @@
+import Root, { ErrorBoundary } from "./root";
+import IndexRoute from "./routes/index.route";
+import Home from "./routes/home.route";
+import About from "./routes/about.route";
+import PlayRoute from "./routes/play.route";
+import GameMode from "./routes/gamemode.route";
+import PlayVsComputer from "./routes/playVsComputer.route";
+import PlayMultiplayer from "./routes/playMultiplayer.route";
+
+export const routes = [
+  {
+    path: "/",
+    Component: Root,
+    ErrorBoundary: ErrorBoundary,
+    children: [
+      {
+        path: "",
+        Component: IndexRoute,
+        children: [
+          {
+            index: true,
+            Component: Home,
+          },
+          {
+            path: "about",
+            Component: About,
+          },
+        ],
+      },
+      {
+        path: "play",
+        Component: PlayRoute,
+        children: [
+          {
+            index: true,
+            Component: GameMode,
+          },
+          {
+            path: "vs-computer/:dificulty",
+            Component: PlayVsComputer,
+          },
+          {
+            path: "room/:room",
+            Component: PlayMultiplayer,
+          },
+        ],
+      },
+    ],
+  },
+];
